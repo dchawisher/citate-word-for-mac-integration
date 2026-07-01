@@ -130,7 +130,7 @@
 			dependencies = (
 			);
 			name = ZoteroWordIntegration;
-			productName = "Zotero Word for Mac Integration Binary Component";
+			productName = "Citate Word for Mac Integration Binary Component";
 			productReference = 7AADFEA325B9C5CE0003B71A /* libZoteroWordIntegration.dylib */;
 			productType = "com.apple.product-type.library.dynamic";
 		};

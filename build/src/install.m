@@ -49,7 +49,7 @@ statusCode performAuthorizedCopy(NSString* templatePath, NSString* path1,
 - (void) getData:(NSNumber*)progressValue;
 @end
 
-// Installs all scripts and templates, given the path to Zotero.dot
+// Installs all scripts and templates, given the path to Citate.dot
 statusCode install(const char zoteroDotPath[], const char zoteroDotmPath[], const char zoteroScptPath[]) {
 	HANDLE_EXCEPTIONS_BEGIN
 	NSFileManager *fm = [NSFileManager defaultManager];
@@ -137,7 +137,7 @@ statusCode install(const char zoteroDotPath[], const char zoteroDotmPath[], cons
 	
 	if(!installed) {
 		if (oldWordFound) {
-			DIE(@"The Zotero Word plugin "
+			DIE(@"The Citate Word plugin "
 				"requires Word 2016 or later. Please upgrade Word.");
 		} else {
 			DIE(@"Word does not appear to be installed on this computer. "
@@ -170,7 +170,7 @@ statusCode install(const char zoteroDotPath[], const char zoteroDotmPath[], cons
 	
 	if(wordIsRunning) {
 		dispatch_sync(dispatch_get_main_queue(), ^{
-			NSAlert *alert = [NSAlert alertWithMessageText:@"The Zotero Word "
+			NSAlert *alert = [NSAlert alertWithMessageText:@"The Citate Word "
 							  "plugin has been successfully installed, but "
 							  "Word must be restarted before it can be used."
 											 defaultButton:nil
@@ -183,7 +183,7 @@ statusCode install(const char zoteroDotPath[], const char zoteroDotmPath[], cons
 	}
 	if (shouldPromptAboutWordUpdate) {
 		dispatch_sync(dispatch_get_main_queue(), ^{
-			NSAlert *alert = [NSAlert alertWithMessageText:@"The Zotero Word "
+			NSAlert *alert = [NSAlert alertWithMessageText:@"The Citate Word "
 							  "plugin has been successfully installed, but "
 							  "Word 2016 must be updated before the plugin can be used."
 											 defaultButton:nil
@@ -287,28 +287,31 @@ statusCode installContainerTemplate(NSString* dotmPathNS) {
     NSString *startupDirectory = [NSHomeDirectory() stringByAppendingPathComponent:
 								  @"Library/Group Containers/UBF8T346G9.Office/User Content.localized/Startup.localized/Word"];
 	NSString *newTemplatePath = [startupDirectory stringByAppendingPathComponent:
-								 @"Zotero.dotm"];
-	NSString *oldTemplatePath = [startupDirectory stringByAppendingPathComponent:
-								 @"Zotero.dot"];
+								 @"Citate.dotm"];
+	NSArray *oldTemplatePaths = @[
+		[startupDirectory stringByAppendingPathComponent:@"Citate.dot"],
+		[startupDirectory stringByAppendingPathComponent:@"Zotero.dotm"],
+		[startupDirectory stringByAppendingPathComponent:@"Zotero.dot"]
+	];
 	NSFileManager *fm = [NSFileManager defaultManager];
 	
 	NSError *err = nil;
 	if(![fm fileExistsAtPath:startupDirectory]) {
 		// Word startup directory does not exist yet. Warn user they will have to
-		// restart Firefox/Zotero
+		// restart Firefox/Citate
 		if(![fm createDirectoryAtPath:startupDirectory withIntermediateDirectories:YES
 		     attributes:nil error:&err]) {
 			DIE([err localizedDescription]);
 		}
 
 		dispatch_sync(dispatch_get_main_queue(), ^{
-			NSAlert *alert = [NSAlert alertWithMessageText:@"The Zotero Word "
+			NSAlert *alert = [NSAlert alertWithMessageText:@"The Citate Word "
 							  "plugin has been successfully installed, but "
-							  "Zotero must be restarted before it can be used."
+							  "Citate must be restarted before it can be used."
 											 defaultButton:nil
 										   alternateButton:nil
 											   otherButton:nil
-								 informativeTextWithFormat:@"Please restart Zotero "
+								 informativeTextWithFormat:@"Please restart Citate "
 							  "before continuing."];
 			[alert runModal];
 		});
@@ -318,10 +321,12 @@ statusCode installContainerTemplate(NSString* dotmPathNS) {
 			DIE([err localizedDescription]);
 		}
 	}
-	// Remove old template path
-	if([fm fileExistsAtPath:oldTemplatePath]) {
-		if(![fm removeItemAtPath:oldTemplatePath error:&err]) {
-			DIE([err localizedDescription]);
+	// Remove old template paths
+	for (NSString *oldTemplatePath in oldTemplatePaths) {
+		if([fm fileExistsAtPath:oldTemplatePath]) {
+			if(![fm removeItemAtPath:oldTemplatePath error:&err]) {
+				NSLog(@"Could not remove legacy Word template %@: %@", oldTemplatePath, [err localizedDescription]);
+			}
 		}
 	}
 	if(![fm copyItemAtPath:dotmPathNS toPath:newTemplatePath error:&err]) {
@@ -344,7 +349,16 @@ statusCode installAppleScript(NSString* scriptPathNS) {
 
 	NSString *newScriptPath = [applicationScriptsDirectory
 								 stringByAppendingPathComponent:
+								 @"Citate.scpt"];
+	NSString *oldScriptPath = [applicationScriptsDirectory
+								 stringByAppendingPathComponent:
 								 @"Zotero.scpt"];
+	if([[NSFileManager defaultManager] fileExistsAtPath:oldScriptPath]) {
+		NSError *err = nil;
+		if(![[NSFileManager defaultManager] removeItemAtPath:oldScriptPath error:&err]) {
+			DIE([err localizedDescription]);
+		}
+	}
 	
 	status = performAuthorizedCopy(scriptPathNS, scriptPathNS, newScriptPath);
 	if(status) return status;

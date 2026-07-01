@@ -1,4 +1,4 @@
-Attribute VB_Name = "Zotero"
+Attribute VB_Name = "Citate"
 ' ***** BEGIN LICENSE BLOCK *****
 '
 ' Copyright (c) 2015  Zotero
@@ -75,10 +75,10 @@ On Error GoTo -1
 nl$ = Chr$(10)
 templateVersion$ = "2"
 wordVersion$ = "MacWord2016"
-onFailMessage$ = "Word could not communicate with Zotero. Please ensure that Zotero is open and try again."
+onFailMessage$ = "Word could not communicate with Citate. Please ensure that Citate is open and try again."
 
 On Error GoTo catchWordPath
-    wordAppPath$ = AppleScriptTask("Zotero.scpt", "getPath", "")
+    wordAppPath$ = AppleScriptTask("Citate.scpt", "getPath", "")
     GoTo okWordPath
 catchWordPath:
     wordAppPath$ = MacScript("POSIX path of (path to current application)")
@@ -103,19 +103,19 @@ Exit Sub
 catchMacScriptHttp:
 On Error GoTo -1
 On Error GoTo catchAppleScriptTaskHttp
-    Result$ = AppleScriptTask("Zotero.scpt", "callZotero", httpShellScript$)
+    Result$ = AppleScriptTask("Citate.scpt", "callZotero", httpShellScript$)
 Exit Sub
     
 catchAppleScriptTaskHttp:
 On Error GoTo -1
 On Error GoTo catchMacScriptPipeWrite
-    pipeLocation$ = "PIPE=\""$CFFIXED_USER_HOME/.zoteroIntegrationPipe\""; if [ ! -e \""$PIPE\"" ]; then PIPE=\""/Users/$USER/Library/Containers/com.microsoft.Word/Data/.zoteroIntegrationPipe\""; fi; if [ ! -e \""$PIPE\"" ]; then PIPE=.zoteroIntegrationPipe; fi"
+    pipeLocation$ = "PIPE=\""$CFFIXED_USER_HOME/.citateIntegrationPipe\""; if [ ! -e \""$PIPE\"" ]; then PIPE=\""/Users/$USER/Library/Containers/com.microsoft.Word/Data/.citateIntegrationPipe\""; fi; if [ ! -e \""$PIPE\"" ]; then PIPE=.citateIntegrationPipe; fi"
     MacScript "try" & nl$ & "do shell script """ & pipeLocation$ & "; if [ -e \""$PIPE\"" ]; then echo '" & wordVersion$ & " " & func & " "" & POSIX path of (path to current application) & "" " & templateVersion & "' > \""$PIPE\""; else exit 1; fi;""" & nl$ & "on error" & nl$ & "display alert """ & onFailMessage$ & """  as critical" & nl$ & "end try"
 Exit Sub
 
 catchMacScriptPipeWrite:
 On Error GoTo -1
-    pipeLocation$ = "PIPE=""$HOME/.zoteroIntegrationPipe""; if [ ! -e ""$PIPE"" ]; then PIPE=""$HOME/Library/Containers/com.microsoft.Word/Data/.zoteroIntegrationPipe""; fi"
+    pipeLocation$ = "PIPE=""$HOME/.citateIntegrationPipe""; if [ ! -e ""$PIPE"" ]; then PIPE=""$HOME/Library/Containers/com.microsoft.Word/Data/.citateIntegrationPipe""; fi"
     shellScript$ = pipeLocation$ & "; if [ -e ""$PIPE"" ]; then echo '" & wordVersion$ & " " & func & " " & Application.Path & Application.PathSeparator & Application.Name & ".app/ " & templateVersion & "' > ""$PIPE""; else exit 1; fi;"
-    Result$ = AppleScriptTask("Zotero.scpt", "callZotero", shellScript$)
+    Result$ = AppleScriptTask("Citate.scpt", "callZotero", shellScript$)
 End Sub

@@ -31,7 +31,7 @@ export var Installer = function(failSilently=true, force) {
 };
 
 var Plugin = new (function() {
-	this.EXTENSION_STRING = "Zotero Word for Mac Integration";
+	this.EXTENSION_STRING = "Citate Word for Mac Integration";
 	this.EXTENSION_ID = "zoteroMacWordIntegration@zotero.org";
 	this.EXTENSION_PREF_BRANCH = "extensions.zoteroMacWordIntegration.";
 	this.EXTENSION_DIR = "zotero-macword-integration";
@@ -39,7 +39,7 @@ var Plugin = new (function() {
 	this.VERSION_FILE = 'resource://zotero-macword-integration/version.txt';
 	this.DISABLE_PROGRESS_WINDOW = true;
 
-	// Bump to make Zotero update the template (Zotero.dotm) for existing installs. Do not remove "pre"
+	// Bump to make Zotero update the template (Citate.dotm) for existing installs. Do not remove "pre"
 	this.LAST_INSTALLED_FILE_UPDATE = "9.0.0pre";
 	
 	var zoteroPluginInstaller;
@@ -72,7 +72,7 @@ var Plugin = new (function() {
 			const message = e.toString();
 			if (message.includes("ExceptionAlreadyDisplayed")) {
 				Services.prompt.alert(null, this.EXTENSION_STRING,
-					"You cancelled installation of Zotero Word for Mac Integration. To install later, visit the Cite pane in the Zotero preferences.");
+					"You cancelled installation of Citate Word for Mac Integration. To install later, visit the Cite pane in the Citate preferences.");
 				zoteroPluginInstaller.cancelled();
 			}
 			else {

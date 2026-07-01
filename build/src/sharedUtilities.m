@@ -128,7 +128,7 @@ void freeData(void* ptr) {
 }
 
 // From https://developer.apple.com/forums/thread/653009 (https://archive.is/etgKB)
-// Checks if Zotero is running as translated Rosetta 2 app (on an M1 Apple)
+// Checks if Citate is running as translated Rosetta 2 app (on an M1 Apple)
 int isZoteroRosetta(void) {
 	int ret = 0;
 	size_t size = sizeof(ret);

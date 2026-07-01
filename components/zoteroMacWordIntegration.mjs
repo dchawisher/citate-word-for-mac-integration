@@ -183,7 +183,7 @@ async function init2016Pipe() {
 	if(!office2016Container.exists() || !office2016Container.isDirectory() || !office2016Container.isWritable()) return;
 
 	var pipe = office2016Container.clone();
-	pipe.append(".zoteroIntegrationPipe");
+	pipe.append(".citateIntegrationPipe");
 
 	if(pipe.exists()) {
 		if(!Zotero.Integration.deletePipe(pipe)) return;
@@ -220,11 +220,11 @@ async function checkStatus(status) {
 }
 
 /**
- * Handles installation of Zotero Word for Mac Integration scripts and template file.
+ * Handles installation of Citate Word for Mac Integration scripts and template file.
  */
 var Installer = function() {};
 Installer.prototype = {
-	classDescription: "Zotero Word for Mac Integration Installer",
+	classDescription: "Citate Word for Mac Integration Installer",
 	classID:		Components.ID("{aa56c6c0-95f0-48c2-b223-b11b96b9c9e5}"),
 	contractID:		"@zotero.org/Zotero/integration/installer?agent=MacWord;1",
 	QueryInterface: ChromeUtils.generateQI([Components.interfaces.nsISupports,
@@ -237,9 +237,9 @@ Installer.prototype = {
 		zoteroDot.append('word-for-mac');
 		var zoteroDotm = zoteroDot.clone();
 		var zoteroScpt = zoteroDot.clone();
-		zoteroDot.append("Zotero.dot");
-		zoteroDotm.append("Zotero.dotm");
-		zoteroScpt.append("Zotero.scpt");
+		zoteroDot.append("Citate.dot");
+		zoteroDotm.append("Citate.dotm");
+		zoteroScpt.append("Citate.scpt");
 		const status = await fn.install(zoteroDot.path, zoteroDotm.path, zoteroScpt.path);
 		await checkStatus(status);
 	},
